@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { cookieValue } from '../../src/runtime/shared/cookie.ts'
+import { parseTimeZone } from '../../src/runtime/shared/time-zone.ts'
 import { getRequestTimeZone } from '../../src/runtime/server/utils/time-zone.ts'
 
 void describe('cookieValue', () => {
@@ -10,6 +11,23 @@ void describe('cookieValue', () => {
 
   void it('keeps an unquoted encoded value', () => {
     assert.equal(cookieValue('tz=Europe%2FMadrid', 'tz'), 'Europe/Madrid')
+  })
+
+  void it('matches exact cookie names across multiple cookies, empty values and bad escapes', () => {
+    assert.equal(cookieValue('my_tz=Asia%2FTokyo;  tz=UTC ; other=1', 'tz'), 'UTC')
+    assert.equal(cookieValue('tz=; other=1', 'tz'), '')
+    assert.equal(cookieValue('tz=%E0%A4%A', 'tz'), '%E0%A4%A')
+    assert.equal(cookieValue('other=1; tz2=UTC', 'tz'), undefined)
+  })
+})
+
+void describe('parseTimeZone', () => {
+  void it('validates IANA zones across repeated lookups and rejects invalid values', () => {
+    assert.equal(parseTimeZone('Europe/Madrid'), 'Europe/Madrid')
+    assert.equal(parseTimeZone('Europe/Madrid'), 'Europe/Madrid')
+    assert.equal(parseTimeZone('Invalid/Zone'), null)
+    assert.equal(parseTimeZone(''), null)
+    assert.equal(parseTimeZone(123), null)
   })
 })
 
