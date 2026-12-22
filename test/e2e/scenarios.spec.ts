@@ -204,6 +204,13 @@ test('8. HTML that keeps the old zone reloads once per tab session, never in a l
   documents = await visit(page, '/stale')
   expect(documents).toHaveLength(1)
   await expectPageZone(page, FALLBACK)
+
+  // Losing the cookie defeats the per-zone guard. Stop after three reloads without a successful render.
+  for (const expectedDocuments of [2, 2, 1]) {
+    await context.clearCookies()
+    documents = await visit(page, '/stale')
+    expect(documents).toHaveLength(expectedDocuments)
+  }
 })
 
 test('9. a prerendered page does not reload and uses the fallback', async ({ page, context }) => {
