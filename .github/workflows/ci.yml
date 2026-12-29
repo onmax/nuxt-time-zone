@@ -46,7 +46,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
       - run: pnpm build:playground
-      - run: pnpm exec playwright install --with-deps chromium webkit
+      - run: pnpm exec playwright install --with-deps --only-shell chromium webkit
       - run: pnpm test:e2e
       # Scenario 13 again, against nuxi dev
       - run: pnpm test:e2e:dev
